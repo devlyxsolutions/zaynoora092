@@ -56,20 +56,6 @@ export default function Hero() {
                   unoptimized
                 />
               </div>
-              <div className={`${styles.floatingBadge} ${styles.badge1}`}>
-                <span className={styles.badgeEmoji}>🫒</span>
-                <div className={styles.badgeText}>
-                  <strong>First Cold Press</strong>
-                  <span>Low Acidity &amp; Unrefined</span>
-                </div>
-              </div>
-              <div className={`${styles.floatingBadge} ${styles.badge2}`}>
-                <span className={styles.badgeEmoji}>✨</span>
-                <div className={styles.badgeText}>
-                  <strong>Dark Glass</strong>
-                  <span>UV-Protected Freshness</span>
-                </div>
-              </div>
             </div>
           </div>
 
