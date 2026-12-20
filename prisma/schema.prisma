@@ -1,0 +1,311 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Category ────────────────────────────────────────────────────────────────
+
+model Category {
+  id               String    @id @default(cuid())
+  name             String
+  slug             String    @unique
+  description      String?
+  imageUrl         String?
+  isVisible        Boolean   @default(true)
+  isFeaturedOnHome Boolean   @default(false)
+  showAsProductRow Boolean   @default(false)
+  productRowOrder  Int       @default(0)
+  showInMegaMenu   Boolean   @default(false)
+  sortOrder        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  products         Product[]
+
+  @@index([isVisible, sortOrder])
+  @@index([isFeaturedOnHome])
+  @@index([showAsProductRow, productRowOrder])
+}
+
+// ─── Product ─────────────────────────────────────────────────────────────────
+
+model Product {
+  id          String          @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  imageUrl    String?
+  isFeatured  Boolean         @default(false)
+  isVisible   Boolean         @default(true)
+  isPhotoCake Boolean         @default(false)
+  isCustomAssortment Boolean  @default(false)
+  customPiecePrice   Float?   @default(0)
+  sortOrder   Int             @default(0)
+  categories  Category[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  baseSize    String?
+  isPickupAvailable Boolean   @default(true)
+  
+  // SEO & AEO Fields
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  hashtags        String?
+  imageAltText    String?
+
+  sizes           ProductSize[]
+  flavors         ProductFlavor[]
+  tiers           ProductTier[]
+  quantityOptions ProductQuantityOption[]
+  images          ProductImage[]
+  orderItems      OrderItem[]
+
+  @@index([isVisible, createdAt])
+  @@index([isFeatured])
+}
+
+model ProductSize {
+  id            String  @id @default(cuid())
+  name          String
+  priceModifier Float   @default(0)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductFlavor {
+  id            String  @id @default(cuid())
+  name          String
+  priceModifier Float   @default(0)
+  isActive      Boolean @default(true)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductQuantityOption {
+  id            String  @id @default(cuid())
+  name          String
+  priceModifier Float   @default(0)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  altText   String?
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductTier {
+  id        String  @id @default(cuid())
+  name      String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  flavors   ProductTierFlavor[]
+}
+
+model ProductTierFlavor {
+  id        String  @id @default(cuid())
+  name      String
+  tierId    String
+  tier      ProductTier @relation(fields: [tierId], references: [id], onDelete: Cascade)
+}
+
+// ─── Order ───────────────────────────────────────────────────────────────────
+
+model Order {
+  id        String      @id @default(cuid())
+  customer  String
+  email     String
+  phone     String?
+  address   String?
+  notes     String?
+  total     Float
+  status          String      @default("Pending") // Pending | Processing | Completed | Cancelled
+  paymentMethod   String      @default("Cash")    // Cash
+  paymentStatus   String      @default("Pending") // Pending | Paid | Failed
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  quantity       Int
+  price          Float
+  size           String?
+  flavor         String?
+  quantityOption String?
+  photoUrl       String?
+  orderId        String
+  productId      String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product @relation(fields: [productId], references: [id])
+}
+
+// ─── Nav Menu ────────────────────────────────────────────────────────────────
+
+model NavMenuItem {
+  id         String   @id @default(cuid())
+  label      String
+  url        String
+  sortOrder  Int      @default(0)
+  isVisible  Boolean  @default(true)
+  openNewTab Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ─── Users & Roles ───────────────────────────────────────────────────────────
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  password  String // Hashed password
+  role      String     @default("EMPLOYEE") // SUPER_ADMIN, ADMIN, EMPLOYEE
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  posts     BlogPost[] // Relation to Blog Posts
+}
+
+// ─── Blog System (SEO/AEO Optimized) ─────────────────────────────────────────
+
+model BlogCategory {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  posts       BlogPost[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model BlogPost {
+  id         String  @id @default(cuid())
+  title      String
+  slug       String  @unique
+  content    String // Rich Text HTML
+  excerpt    String?
+  coverImage String?
+
+  // SEO & AEO Fields
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  isPublished     Boolean   @default(false)
+  publishedAt     DateTime?
+
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id])
+  categoryId String?
+  category   BlogCategory? @relation(fields: [categoryId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isPublished, publishedAt])
+}
+
+// ─── Store Settings ───────────────────────────────────────────────────────────
+
+model StoreSetting {
+  id                     String   @id @default("global")
+  pickupLocation         String   @default("Zaynoora Organic Studio, Gulberg III, Lahore")
+  showHero               Boolean  @default(true)
+  showFeaturedCategories Boolean  @default(true)
+  showProductRows        Boolean  @default(true)
+  showTestimonials       Boolean  @default(true)
+  showBlogSection        Boolean  @default(true)
+  showEventsSection      Boolean  @default(true)
+  showMagicProcessing    Boolean  @default(true)
+  facebookUrl            String?
+  instagramUrl           String?
+  twitterUrl             String?
+  youtubeUrl             String?
+  tiktokUrl              String?
+  linkedinUrl            String?
+  pinterestUrl           String?
+  whatsappUrl            String?
+  updatedAt              DateTime @updatedAt
+}
+
+// ─── Events & Event-Wise Galleries ───────────────────────────────────────────
+
+model Event {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  description String?
+  eventDate   DateTime?
+  location    String?
+  coverImage  String?
+  isVisible   Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  images      EventImage[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+model EventImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String?
+  sortOrder Int      @default(0)
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+// ─── Analytics System ────────────────────────────────────────────────────────
+
+model DailyAnalytics {
+  id          String   @id @default(cuid())
+  date        DateTime @unique
+  pageViews   Int      @default(0)
+  visitors    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PageAnalytics {
+  id          String   @id @default(cuid())
+  path        String   @unique
+  views       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model LocationAnalytics {
+  id        String   @id @default(cuid())
+  country   String
+  city      String
+  views     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([country, city])
+}
+
+// --- Leads -------------------------------------------------------------------
+
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}

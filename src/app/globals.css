@@ -1,0 +1,246 @@
+/* src/app/globals.css */
+:root {
+  --color-primary: #1b4d1f; /* Deep Olive Green */
+  --color-primary-dark: #113314; /* Darker Forest Olive */
+  --color-primary-light: #2e7031; /* Vibrant Leaf Green */
+  --color-secondary: #c99b2c; /* Golden Olive Oil */
+  --color-text-main: #1c2b1a; /* Deep Botanical Charcoal */
+  --color-text-light: #556652; /* Muted Olive Sage */
+  --color-background: #fbfaf5; /* Organic Warm Ivory */
+  --color-background-alt: #f3efe2; /* Natural Linen */
+}
+
+[data-theme="dark"] .dashboard-scope {
+  --color-primary: #3b873e;
+  --color-primary-dark: #54a857;
+  --color-primary-light: #1b4d1f;
+  --color-secondary: #e0b44c;
+  --color-text-main: #e6ebe5;
+  --color-text-light: #a5b5a3;
+  --color-background: #101610;
+  --color-background-alt: #182118;
+  --color-background-glass: rgba(16, 22, 16, 0.85);
+  --color-border-glass: rgba(255, 255, 255, 0.1);
+  --color-border: #2a362a;
+}
+
+.dashboard-scope {
+  color: var(--color-text-main);
+}
+
+:root {
+  --font-heading: 'Playfair Display', serif;
+  --font-script: 'Pacifico', cursive;
+  --font-body: 'Outfit', sans-serif;
+  
+  --border-radius-sm: 8px;
+  --border-radius-md: 16px;
+  --border-radius-full: 9999px;
+  
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-text-main);
+  background-color: var(--color-background);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-text-main, #333);
+  margin-bottom: 1rem;
+}
+
+.script-text {
+  font-family: var(--font-script);
+  font-weight: normal;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--color-primary);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background-color: transparent;
+  color: var(--color-background);
+  border: 2px solid var(--color-background);
+  padding: 0.75rem 2rem;
+  border-radius: var(--border-radius-full);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-background);
+  color: var(--color-primary);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mb-4 {
+  margin-bottom: 2rem;
+}
+
+/* Decorative utilities */
+.wave-divider {
+  position: absolute;
+  width: 100%;
+  line-height: 0;
+  direction: ltr;
+  left: 0;
+  z-index: 10;
+}
+.wave-divider svg {
+  display: block;
+  width: calc(100% + 1.3px);
+  height: 25px;
+}
+.wave-divider.top {
+  top: -1px;
+}
+.wave-divider.bottom {
+  bottom: -1px;
+  transform: rotate(180deg);
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Responsive Utilities */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.responsive-checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 2rem;
+}
+
+@media (max-width: 768px) {
+  .responsive-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .responsive-checkout-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .shop-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding: 0 1rem;
+  }
+  
+  .shop-grid > * {
+    scroll-snap-align: start;
+    flex: 0 0 calc(85% - 1rem); /* Show 85% of a card so next one peeks in */
+    max-width: calc(85% - 1rem);
+  }
+  
+  .shop-grid::-webkit-scrollbar {
+    display: none; /* Hide scrollbar for cleaner UI */
+  }
+}
+
+@media (max-width: 480px) {
+  .shop-grid > * {
+    flex: 0 0 calc(90% - 1rem);
+    max-width: calc(90% - 1rem);
+  }
+}
+
+/* Utilities */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 1rem;
+  background: var(--color-background-glass, white);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.hidden-mobile {
+  display: block;
+}
+.hidden-desktop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hidden-mobile {
+    display: none !important;
+  }
+  .hidden-desktop {
+    display: block !important;
+  }
+}
+
+/* React Quill Global List Fixes */
+.ql-editor ul {
+  padding-left: 2rem !important;
+  list-style-type: disc !important;
+  margin-bottom: 1rem !important;
+}
+
+.ql-editor ol {
+  padding-left: 2rem !important;
+  list-style-type: decimal !important;
+  margin-bottom: 1rem !important;
+}
+
+.ql-editor li {
+  display: list-item !important;
+  list-style-position: outside !important;
+  margin-bottom: 0.5rem !important;
+}
